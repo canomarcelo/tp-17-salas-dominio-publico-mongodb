@@ -13,7 +13,8 @@
     "listar": "node --env-file=.env scripts/listar-reservas.js",
     "format": "prettier --write src scripts",
     "format:check": "prettier --check src scripts",
-    "lint": "eslint src scripts"
+    "lint": "eslint src scripts",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
