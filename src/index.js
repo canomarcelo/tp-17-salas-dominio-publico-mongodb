@@ -7,7 +7,7 @@ const {
 } = require("./config/base-datos");
 const { CrearServicioReservasMongo } = require("./servicios/reservas-mongo");
 const { Usuario } = require("./modelos/usuario"); // Importamos el modelo de usuario para asegurarnos de que se registre en Mongoose TP14
-const { crearApp } = require("./app");
+const { crearApp } = require("./crear-app");
 
 async function main() {
   const { puerto, formatoRegistro } = leerConfiguracion();

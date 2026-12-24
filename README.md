@@ -1,295 +1,252 @@
-# tp-17-salas-dominio-publico-mongodb
+# Reservas de salas del dominio público
 
-**Fecha de actualización:** 24/12/2026  
-**Commit:** `76a349b51735611bf1b03d016087d345f339f98d` (`76a349b`, `AgregadoArchivovercel`)
-
-Aplicación Express para gestionar reservas de salas del dominio público, autenticación de usuarios y consulta del clima.
-
----
+Aplicación Express para gestionar reservas de salas, autenticación de usuarios y consulta del clima.
 
 ## Requisitos
 
 - Node.js 20 o superior
 - npm
-- Una base de datos MongoDB local o MongoDB Atlas
+- MongoDB local o MongoDB Atlas
 
-## Variables de entorno
+## Configuración
 
-Copie el archivo de ejemplo y configure sus valores:
+Cree un archivo `.env` a partir del ejemplo:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Ejemplo de `.env`:
+Configure en `.env` al menos:
 
 ```dotenv
-PORT=3500
+PORT=<PUERTO_LOCAL>
 NODE_ENV=development
-CLIMA_MODO=local
-MONGODB_URI="mongodb+srv://usuario:contrasena@cluster.ejemplo.mongodb.net/reservas"
-SESSION_SECRET="reemplazar-por-un-secreto-aleatorio-de-al-menos-32-caracteres"
+CLIMA_MODO=<local_o_externo>
+MONGODB_URI="<URI_COMPLETA_DE_MONGODB>"
+SESSION_SECRET="<CLAVE_SECRETA_DE_LA_SESION_DE_AL_MENOS_32_CARACTERES>"
 ```
 
-| Variable | Descripción | Valor de ejemplo |
-| :--- | :--- | :--- |
-| `PORT` | Puerto HTTP local de la aplicación. Si se omite, usa `3500`. | `3500` |
-| `NODE_ENV` | Entorno de ejecución. En producción habilita cookies seguras y registros combinados. | `development` |
-| `CLIMA_MODO` | Fuente del clima: `local` usa el JSON incluido y `externo` consulta Open-Meteo. | `local` |
-| `MONGODB_URI` | URI válida de MongoDB (`mongodb://` o `mongodb+srv://`). | `mongodb+srv://usuario:contrasena@cluster.ejemplo.mongodb.net/reservas` |
-| `SESSION_SECRET` | Secreto usado para firmar las sesiones. Debe tener al menos 32 caracteres. | `cambiar-por-un-valor-seguro-de-32-o-mas-caracteres` |
+- `PORT`: puerto HTTP local.
+- `NODE_ENV`: use `development` para pruebas locales.
+- `CLIMA_MODO`: `local` usa el JSON incluido; `externo` consulta Open-Meteo.
+- `MONGODB_URI`: cadena completa de conexión a MongoDB.
+- `SESSION_SECRET`: secreto privado de al menos 32 caracteres.
 
-## Instrucciones de arranque
+No guarde contraseñas, tokens, cookies, usuarios reales ni cadenas de conexión reales en este README ni en el repositorio.
 
-1. Instale las dependencias:
+## Arranque local
 
 ```powershell
 npm install
-```
-
-2. Cree y complete el archivo `.env`:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-3. Compruebe la conexión con MongoDB:
-
-```powershell
 npm run comprobardb
-```
-
-4. Inicie la aplicación:
-
-```powershell
 npm start
 ```
 
-La aplicación quedará disponible en `http://localhost:3500` si no se modificó `PORT`.
+La entrada local es `src/index.js`, que utiliza la fábrica existente `src/crear-app.js`.
 
 ## Scripts disponibles
 
 | Comando | Acción |
 | :--- | :--- |
 | `npm start` | Inicia el servidor local. |
-| `npm run comprobardb` | Comprueba y luego cierra la conexión con MongoDB. |
-| `npm run validar` | Valida los datos de una reserva de ejemplo sin guardarla. |
+| `npm run comprobardb` | Comprueba y cierra la conexión con MongoDB. |
+| `npm run validar` | Valida una reserva de ejemplo sin guardarla. |
 | `npm run crear` | Crea una reserva de ejemplo en MongoDB. |
-| `npm run listar` | Lista las reservas guardadas en MongoDB. |
-| `npm test` | Ejecuta las pruebas con el runner integrado de Node.js. |
-| `npm run format:check` | Comprueba el formato de los archivos fuente y scripts. |
-| `npm run lint` | Ejecuta ESLint sobre los archivos fuente y scripts. |
-| `npm run check` | Ejecuta la comprobación de formato y lint. |
+| `npm run listar` | Lista las reservas guardadas. |
+| `npm test` | Ejecuta las pruebas con Node.js. |
+| `npm run format:check` | Comprueba el formato de `src` y `scripts`. |
+| `npm run lint` | Ejecuta ESLint sobre `src` y `scripts`. |
+| `npm run check` | Ejecuta formato y lint. |
 
-## Pruebas
+## Comprobaciones locales
 
-Ejecute la prueba automatizada con:
+Comprobaciones realizadas el 24/12/2026:
 
-```powershell
-npm test
+| Comprobación | Resultado |
+| :--- | :--- |
+| `npm start` | Pasó. `src/index.js` inició la aplicación en el puerto configurado. |
+| `npm run comprobardb` | Pasó. MongoDB respondió y la conexión se cerró correctamente. |
+| `npm test` | Pasó. 1 prueba ejecutada, 1 aprobada y 0 fallidas. |
+| `npm run check` | No pasó: Prettier encontró diferencias de formato en 16 archivos y el lint no se ejecutó después de ese error. |
+
+Resultado de `npm test`:
+
+```text
+tests 1
+pass 1
+fail 0
 ```
 
-También puede comprobar la conexión y el estado de la aplicación antes de usarla:
+## Resultados de reservas
 
-```powershell
-npm run comprobardb
-npm run validar
+### Página web `/reservas`
+
+- Estado HTTP: `200 OK`.
+- Resultado reconocido: reservas de **Sala Sur**, turno **Tarde**, 3 personas y estado **pendiente**.
+- Se agregó el estado a cada tarjeta de la vista de reservas.
+- Cantidad indicada por la aplicación: 5 coincidencias.
+
+### API `GET /api/reservas/consulta?limite=2&pagina=1`
+
+- Estado HTTP: `200 OK`.
+- Resultado coincidente con `/reservas`: reserva de **Sala Sur**, turno **Tarde**, 3 personas y estado **pendiente**.
+- Respuesta: `pagina=1`, `limite=2`, `total=5`, `paginas=3`.
+
+No se incluyen identificadores internos, propietarios, correos, cuentas ni identificadores de sesión.
+
+## Recorrido sobre una misma reserva
+
+Comprobación realizada localmente:
+
+1. `GET /api/auth/csrf` respondió `200 OK` y entregó `<TOKEN_CSRF>`.
+2. `POST /api/auth/login` respondió `200 OK` usando `<EMAIL_DE_PRUEBA>` y `<CLAVE_DE_PRUEBA>`.
+3. El cliente conservó `<COOKIE_DE_SESION>` durante el recorrido.
+4. Se renovó el token mediante una nueva petición `GET /api/auth/csrf`.
+5. `PATCH /api/reservas/<ID_RESERVA>` con `{"estado":"confirmada"}` respondió `200 OK`.
+6. `GET /api/reservas/<ID_RESERVA>` respondió `200 OK` y devolvió `estado: "confirmada"`.
+7. Al recargar `/reservas`, la reserva reconocible mostró el estado **confirmada**.
+
+No se documentan valores reales de contraseña, token, cookie, correo ni identificador.
+
+## Resultados del clima
+
+La aplicación devolvió datos externos de Open-Meteo durante la comprobación local.
+
+### Página web `/clima`
+
+- Estado HTTP: `200 OK`.
+- Localidad reconocible: `Santa Maria`.
+- Temperatura: `27.5 °C`.
+- Viento: `23.1 km/h`.
+- Momento del dato: `2026-12-24T23:15 UTC`.
+- Fuente visible: **Open-Meteo**.
+
+### API `GET /api/clima`
+
+- Estado HTTP: `200 OK`.
+- Dato reconocido coincidente con `/clima`: `Santa Maria`, `27.5 °C`, `23.1 km/h`.
+- Fuente: `Open-Meteo`.
+
+Ejemplo no sensible de respuesta:
+
+```json
+{
+  "localidad": "Santa Maria",
+  "momentoUtc": "<FECHA_Y_HORA_DEL_CLIMA>",
+  "temperaturaC": "<TEMPERATURA_C>",
+  "vientoKmh": "<VIENTO_KMH>",
+  "fuente": "Open-Meteo"
+}
 ```
 
-Para validar el proyecto completo:
+## Pruebas web
 
-```powershell
-npm run check
-npm test
-```
-
-La aplicación incluye pruebas manuales de interfaz y API documentadas en las secciones siguientes.
-
----
-
-Documentación de ejemplos y pruebas realizadas sobre la aplicación desplegada en:  
-**URL Base:** `https://tp-17-salas-dominio-publico-mongodb.vercel.app/`
-
----
-
-## Ejemplos y Pruebas Web
-
-| Petición / Acción | URL y Datos | Resultado |
+| Prueba | Datos reemplazables | Resultado |
 | :--- | :--- | :--- |
-| **Inicio App navegador** | `https://tp-17-salas-dominio-publico-mongodb.vercel.app/` | Ok |
-| **Creación Usuario web (Ana)** | `https://tp-17-salas-dominio-publico-mongodb.vercel.app/auth/registro`<br>• **Usuario:** `ana@example.com`<br>• **Password:** `Aula-15-Ana-demo` | Ok |
-| **Iniciar sesión** (con cuenta creada anteriormente) | `https://tp-17-salas-dominio-publico-mongodb.vercel.app/auth/login` | Ok |
-| **Creación de 3 reservas** | `https://tp-17-salas-dominio-publico-mongodb.vercel.app/reservas/nueva`<br><br>1. **Estudiante:** marcelo ejemplo \| **Email:** `marceloejemplo@ejemplo.com` \| **Sala:** Sala Norte \| **Fecha:** 30/12/2026 \| **Turno:** Mañana \| **Personas:** 3<br>2. **Estudiante:** carlos ejemplo \| **Email:** `carlosejemplo@ejemplo.com` \| **Sala:** Sala Sur \| **Fecha:** 25/12/2026 \| **Turno:** Tarde \| **Personas:** 3<br>3. **Estudiante:** rosario ejemplo \| **Email:** `rosarioejemplo@ejemplo.com` \| **Sala:** Sala Multimedia \| **Fecha:** 28/12/2026 \| **Turno:** Noche \| **Personas:** 2 | Ok |
-| **Editar reserva** | `https://tp-17-salas-dominio-publico-mongodb.vercel.app/reservas/6b2d96201fa8a47dd3ead864/editar`<br>• **Personas:** 4 | Ok |
-| **Creación Usuario web (Bruno)** | `https://tp-17-salas-dominio-publico-mongodb.vercel.app/auth/registro`<br>• **Usuario:** `bruno@example.com`<br>• **Password:** `Aula-15-Bruno-demo` | Ok |
-| **Modificar reserva de Ana con Usuario Bruno** | `https://tp-17-salas-dominio-publico-mongodb.vercel.app/reservas/6b2d96201fa8a47dd3ead864` | No permite. |
-| **Creación de Reserva usuario Bruno** | `https://tp-17-salas-dominio-publico-mongodb.vercel.app/reservas/nueva`<br>• **Estudiante:** juan ejemplo \| **Email:** `juanjemplo@ejemplo.com` \| **Sala:** Sala Norte \| **Fecha:** 26/12/2026 \| **Turno:** Mañana \| **Personas:** 5 | Ok |
+| Inicio de la aplicación | `<URL_BASE_PUBLICADA>` | `200 OK` |
+| Registro de usuario | `<EMAIL_DE_PRUEBA>` y `<CLAVE_DE_PRUEBA>` | `201 Created` |
+| Inicio de sesión | `<EMAIL_DE_PRUEBA>` y `<CLAVE_DE_PRUEBA>` | `200 OK` |
+| Creación de reservas | `<NOMBRE_DE_PRUEBA>`, `<EMAIL_DE_PRUEBA>`, `<SALA_DE_PRUEBA>`, `<FECHA_DE_PRUEBA>`, `<TURNO_DE_PRUEBA>` y `<CANTIDAD_DE_PERSONAS>` | `OK` |
+| Edición de reserva | `<ID_RESERVA>` y `<CANTIDAD_ACTUALIZADA>` | `OK` |
+| Modificación desde otro usuario | `<ID_RESERVA_A>` y `<OTRO_USUARIO>` | `403 Forbidden`: no permite modificar una reserva ajena |
+| Eliminación desde otro usuario | `<ID_RESERVA_A>` y `<OTRO_USUARIO>` | `403 Forbidden`: no permite eliminar una reserva ajena |
 
----
+## Pruebas API
 
-## Ejemplos y Pruebas API
+### 1. Obtener token CSRF
 
-### 1. Petición de token CSRF
-* **Endpoint:** `GET https://tp-17-salas-dominio-publico-mongodb.vercel.app/api/auth/csrf`
-* **Resultado:**
+- Endpoint: `GET <URL_BASE>/api/auth/csrf`
+- Resultado: `200 OK`
+
 ```json
 {
-  "csrfToken": "f24799e30926d624f2df65e25c4da38f8aaa093f2a3c846c2d8f84c66e368e33"
+  "csrfToken": "<TOKEN_CSRF>"
 }
 ```
 
-### 2. Logueo con cuenta Ana
-* **Endpoint:** `POST https://tp-17-salas-dominio-publico-mongodb.vercel.app/api/auth/login`
-* **Body:**
+### 2. Inicio de sesión
+
+- Endpoint: `POST <URL_BASE>/api/auth/login`
+- Header: `X-CSRF-Token: <TOKEN_CSRF>`
+- Cookie: `<COOKIE_DE_SESION>`
+
 ```json
 {
-  "email": "ana@example.com",
-  "clave": "Aula-15-Ana-demo"
+  "email": "<EMAIL_DE_PRUEBA>",
+  "clave": "<CLAVE_DE_PRUEBA>"
 }
 ```
-* **Resultado (`200 OK`):**
+
+Resultado: `200 OK`.
+
 ```json
 {
   "usuario": {
-    "id": "6b2d94dee6d64bd4834ce1a9",
-    "email": "ana@example.com"
+    "id": "<ID_USUARIO>",
+    "email": "<EMAIL_DE_PRUEBA>"
   }
 }
 ```
 
-### 3. Crear reserva (`POST`)
-* **Endpoint:** `POST https://tp-17-salas-dominio-publico-mongodb.vercel.app/api/reservas/`
-* **Body:**
+### 3. Crear reserva
+
+- Endpoint: `POST <URL_BASE>/api/reservas/`
+- Header: `X-CSRF-Token: <TOKEN_CSRF>`
+- Cookie: `<COOKIE_DE_SESION>`
+
 ```json
 {
-  "estudiante": "Bruno Ejemplo",
-  "email": "Bruno@example.com",
-  "sala": "Sala Sur",
-  "fecha": "2026-12-25",
-  "turno": "Tarde",
-  "personas": 3
-}
-```
-* **Resultado (`201 Created`):**
-```json
-{
-  "id": "6b2d9f4146073f0df598364c",
-  "propietario": "6b2d94dee6d64bd4834ce1a9",
-  "estudiante": "Bruno Ejemplo",
-  "sala": "Sala Sur",
-  "fecha": "2026-12-25",
-  "turno": "Tarde",
-  "personas": 3,
-  "estado": "pendiente"
+  "estudiante": "<NOMBRE_DE_PRUEBA>",
+  "email": "<EMAIL_DE_PRUEBA>",
+  "sala": "<SALA_DE_PRUEBA>",
+  "fecha": "<FECHA_DE_PRUEBA>",
+  "turno": "<TURNO_DE_PRUEBA>",
+  "personas": "<CANTIDAD_DE_PERSONAS>"
 }
 ```
 
-### 4. Modificar reserva (`PUT`)
-* **Endpoint:** `PUT https://tp-17-salas-dominio-publico-mongodb.vercel.app/api/reservas/6b2d9f4146073f0df598364c`
-* **Body:**
+- Resultado: `201 Created`.
+- La respuesta incluye `<ID_RESERVA>`, `<ID_PROPIETARIO>` y `estado: "pendiente"`.
+
+### 4. Modificar una reserva
+
+- Endpoint: `PATCH <URL_BASE>/api/reservas/<ID_RESERVA>`
+- Header: `X-CSRF-Token: <TOKEN_CSRF_RENOVADO>`
+- Cookie: `<COOKIE_DE_SESION>`
+
 ```json
 {
-  "estudiante": "Ana Albarracin2",
-  "email": "ana.alba2@example.com",
-  "sala": "Sala Norte",
-  "fecha": "2027-01-10",
-  "turno": "Mañana",
-  "personas": 2,
-  "estado": "confirmada"
-}
-```
-* **Resultado (`200 OK`):**
-```json
-{
-  "id": "6b2d9f4146073f0df598364c",
-  "propietario": "6b2d94dee6d64bd4834ce1a9",
-  "estudiante": "Ana Albarracin2",
-  "sala": "Sala Norte",
-  "fecha": "2027-01-10",
-  "turno": "Mañana",
-  "personas": 2,
   "estado": "confirmada"
 }
 ```
 
-### 5. Eliminar reserva (`DELETE`)
-* **Endpoint:** `DELETE https://tp-17-salas-dominio-publico-mongodb.vercel.app/api/reservas/6b2d9f4146073f0df598364c`
-* **Resultado:** `204 No Content`
+- Resultado: `200 OK`.
+- La respuesta conserva `<ID_RESERVA>` y devuelve `estado: "confirmada"`.
 
-### 6. Cerrar sesión (`POST`)
-* **Endpoint:** `POST https://tp-17-salas-dominio-publico-mongodb.vercel.app/api/auth/salir`
-* **Resultado:** `204 No Content`
+### 5. Obtener una reserva
 
-### 7. Logueo cuenta Bruno sin pedir token
-* **Endpoint:** `POST https://tp-17-salas-dominio-publico-mongodb.vercel.app/api/auth/login`
-* **Body:**
-```json
-{
-  "email": "bruno@example.com",
-  "clave": "Aula-15-Bruno-demo"
-}
-```
-* **Resultado (`403 Forbidden`):**
-```json
-{
-  "error": "La verificación del formulario venció o no es válida. Volvé a abrirlo."
-}
-```
+- Endpoint: `GET <URL_BASE>/api/reservas/<ID_RESERVA>`
+- Resultado: `200 OK`.
+- El estado coincide con el valor actualizado.
 
-### 8. Solicitud de token CSRF
-* **Endpoint:** `GET https://tp-17-salas-dominio-publico-mongodb.vercel.app/api/auth/csrf`
-* **Resultado (`200 OK`):**
-```json
-{
-  "csrfToken": "f5f5c7add13a2c834c68d2eba230c0ccc3361dad55a486f6a7da7781faab10b9"
-}
-```
+### 6. Eliminar reserva
 
-### 9. Logueo cuenta Bruno con token
-* **Endpoint:** `POST https://tp-17-salas-dominio-publico-mongodb.vercel.app/api/auth/login`
-* **Body:**
-```json
-{
-  "email": "bruno@example.com",
-  "clave": "Aula-15-Bruno-demo"
-}
-```
-* **Resultado (`200 OK`):**
-```json
-{
-  "usuario": {
-    "id": "6b2d9bc146073f0df598364a",
-    "email": "bruno@example.com"
-  }
-}
-```
+- Endpoint: `DELETE <URL_BASE>/api/reservas/<ID_RESERVA>`
+- Resultado: `204 No Content`.
 
-### 10. Intento de `PUT` a reserva de Ana desde la cuenta de Bruno
-* **Endpoint:** `PUT https://tp-17-salas-dominio-publico-mongodb.vercel.app/api/reservas/6b2d969b1fa8a47dd3ead865`
-* **Body:**
-```json
-{
-  "estudiante": "Bruno Albarracin",
-  "email": "bruno.alba2@example.com",
-  "sala": "Sala Norte",
-  "fecha": "2027-01-10",
-  "turno": "Mañana",
-  "personas": 2,
-  "estado": "confirmada"
-}
-```
-* **Resultado (`403 Forbidden`):**
-```json
-{
-  "error": "Solo la cuenta creadora puede realizar esta acción."
-}
-```
+### 7. Cerrar sesión
 
-### 11. Intento de `DELETE` a reserva de Ana desde la cuenta de Bruno
-* **Endpoint:** `DELETE https://tp-17-salas-dominio-publico-mongodb.vercel.app/api/reservas/6b2d969b1fa8a47dd3ead865`
-* **Resultado (`403 Forbidden`):**
-```json
-{
-  "error": "Solo la cuenta creadora puede realizar esta acción."
-}
-```
+- Endpoint: `POST <URL_BASE>/api/auth/salir`
+- Resultado: `204 No Content`.
+
+### 8. Inicio de sesión sin CSRF
+
+- Endpoint: `POST <URL_BASE>/api/auth/login`
+- Resultado: `403 Forbidden`.
+- Motivo: `<TOKEN_CSRF_NO_ENVIADO_O_INVALIDO>`.
+
+### 9. Intentos sobre una reserva ajena
+
+- `PUT <URL_BASE>/api/reservas/<ID_RESERVA_A>`: `403 Forbidden`.
+- `DELETE <URL_BASE>/api/reservas/<ID_RESERVA_A>`: `403 Forbidden`.
+- Resultado esperado: `Solo la cuenta creadora puede realizar esta acción`.
