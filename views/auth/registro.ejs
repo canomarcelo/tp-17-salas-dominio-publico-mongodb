@@ -1,0 +1,20 @@
+<section class="panel-auth">
+  <header class="cabecera-auth">
+    <p class="etiqueta">Empezá acá</p>
+    <h1>Crear cuenta</h1>
+    <p>Registrate para gestionar tus reservas.</p>
+  </header>
+  <% if (error) { %>
+    <p class="error" role="alert"><%= error %></p>
+  <% } %>
+  <form class="formulario formulario-auth" action="/auth/registro" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"> <!-- TP15 -->
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required maxlength="254" autocomplete="username" value="<%= email %>">
+    <label for="clave">Contraseña</label>
+    <input id="clave" name="clave" type="password" required minlength="12" autocomplete="new-password">
+    <p class="ayuda-auth">Usá al menos 12 caracteres. El servidor admite hasta 72 bytes; algunos caracteres ocupan más de un byte.</p>
+    <button type="submit">Registrarme</button>
+  </form>
+  <p class="enlace-auth">¿Ya tenés cuenta? <a href="/auth/login">Iniciar sesión</a></p>
+</section>

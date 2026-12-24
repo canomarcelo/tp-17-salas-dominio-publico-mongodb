@@ -1,0 +1,25 @@
+<section class="panel-eliminacion">
+  <p class="etiqueta">Eliminación</p>
+  <h1>Confirmar eliminación</h1>
+  <p>Vas a eliminar este registro de forma permanente:</p>
+
+  <div class="resumen-eliminacion">
+    <h2><%= reserva.estudiante %></h2>
+    <p><strong>Sala:</strong> <%= reserva.sala %></p>
+    <p><strong>Fecha:</strong> <%= reserva.fecha %></p>
+    <p><strong>Turno:</strong> <%= reserva.turno %></p>
+  </div>
+
+  <p class="aviso-eliminacion">Esta acción no se puede deshacer desde la aplicación.</p>
+
+  <% if (error) { %>
+    <p class="error" role="alert"><%= error %></p>
+  <% } %>
+
+  <form action="/reservas/<%= reserva.id %>/eliminar" method="post" class="acciones-formulario">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"> <!-- TP15 -->
+    <input type="hidden" name="confirmar" value="si">
+    <button class="boton-peligro" type="submit">Confirmar eliminación</button>
+    <a class="boton boton-secundario" href="/reservas/<%= reserva.id %>">Cancelar y conservar</a>
+  </form>
+</section>

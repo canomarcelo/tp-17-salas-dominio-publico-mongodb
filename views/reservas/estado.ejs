@@ -1,0 +1,24 @@
+<section class="panel-formulario">
+  <p class="etiqueta">Estado</p>
+  <h1>Cambiar estado</h1>
+  <p>Se modifica solo el estado. Los demás datos se conservan.</p>
+
+  <% if (error) { %>
+    <p class="error" role="alert"><%= error %></p>
+  <% } %>
+
+  <form action="/reservas/<%= id %>/estado" method="post" class="formulario">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"> <!-- TP15 -->
+    <label for="estado">Estado de la reserva</label>
+    <select id="estado" name="estado" required>
+      <option value="">Elegí una opción</option>
+      <option value="pendiente" <%= valores.estado === "pendiente" ? "selected" : "" %>>Pendiente</option>
+      <option value="confirmada" <%= valores.estado === "confirmada" ? "selected" : "" %>>Confirmada</option>
+    </select>
+
+    <div class="acciones-formulario">
+      <button type="submit">Guardar estado</button>
+      <a class="boton boton-secundario" href="/reservas/<%= id %>">Cancelar</a>
+    </div>
+  </form>
+</section>

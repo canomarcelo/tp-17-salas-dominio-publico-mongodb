@@ -1,0 +1,57 @@
+<section class="panel-clima" aria-labelledby="titulo-clima">
+  <header class="cabecera-clima">
+    <div>
+      <p class="etiqueta">Reporte meteorológico</p>
+      <h1 id="titulo-clima"><%= titulo %></h1>
+    </div>
+    <% if (!error) { %>
+      <span class="fuente-clima">
+        <%= clima.fuente === "ejemplo-local" ? "Datos de ejemplo" : "Open-Meteo" %>
+      </span>
+    <% } %>
+  </header>
+
+  <% if (error) { %>
+    <div class="error-clima" role="alert">
+      <h2>No se pudo consultar el clima</h2>
+      <p><%= error %></p>
+    </div>
+  <% } else { %>
+    <div class="resumen-clima">
+      <div>
+        <p class="etiqueta">Localidad</p>
+        <h2 class="localidad-clima"><%= clima.localidad %></h2>
+      </div>
+      <p class="temperatura-clima">
+        <span><%= clima.temperaturaC %><span aria-hidden="true"> °C</span></span>
+        <small>Temperatura actual</small>
+      </p>
+    </div>
+
+    <dl class="datos-clima">
+      <div>
+        <dt>Viento</dt>
+        <dd><%= clima.vientoKmh %> <span>km/h</span></dd>
+      </div>
+      <div>
+        <dt>Hora del dato</dt>
+        <dd>
+          <time datetime="<%= clima.momentoUtc %>">
+            <%= clima.momentoUtc.replace("T", " ") %> UTC
+          </time>
+        </dd>
+      </div>
+    </dl>
+
+    <p class="nota-clima">
+      <% if (clima.fuente === "ejemplo-local") { %>
+        Datos locales de ejemplo; no corresponden a una medición en tiempo real.
+      <% } else { %>
+        Fuente:
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
+          Open-Meteo
+        </a>.
+      <% } %>
+    </p>
+  <% } %>
+</section>
