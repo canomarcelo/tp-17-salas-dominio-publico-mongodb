@@ -76,6 +76,39 @@ tests 1
 pass 1
 fail 0
 ```
+## Despliegue publicado
+
+- URL pública:
+  https://tp-17-salas-dominio-publico-mongodb.vercel.app/
+- Commit desplegado:
+  `f6a1ec5935149933a36ec70bfa91c4ca7bc6b7b9`
+- Commit abreviado:
+  `f6a1ec5`
+- Fecha y hora del commit:
+  24/12/2026 20:30:36 -03:00
+- Fecha y hora del despliegue en Vercel:
+  `GMT-3 December 24, 2026 08:30:42 PM`
+- Estado:
+  `Ready / Production`
+
+### Configuración no sensible de producción
+
+| Configuración | Valor |
+| :--- | :--- |
+| Plataforma | Vercel |
+| Entorno de Node.js | `production` |
+| Fuente de clima | `local` |
+| Archivo de datos climático | `src/servicios/clima-ejemplo.json` |
+| Base de datos | MongoDB Atlas |
+| Nombre de la cookie de sesión | `reservas.sid` |
+| Cookie `HttpOnly` | Activada |
+| Cookie `Secure` | Activada en producción |
+| Cookie `SameSite` | `lax` |
+| Duración de la sesión | 60 minutos |
+
+No se publica el valor de `MONGODB_URI`, `SESSION_SECRET`, ni los nombres de usuario,
+contraseñas, tokens, cookies ni cadenas de conexión utilizadas en producción.
+
 
 ## Resultados de reservas
 
@@ -250,3 +283,20 @@ Resultado: `200 OK`.
 - `PUT <URL_BASE>/api/reservas/<ID_RESERVA_A>`: `403 Forbidden`.
 - `DELETE <URL_BASE>/api/reservas/<ID_RESERVA_A>`: `403 Forbidden`.
 - Resultado esperado: `Solo la cuenta creadora puede realizar esta acción`.
+
+## /clima y /api/clima  modo local
+- GET http://localhost:3525/clima 
+CLIMA_MODO=local
+Fuente: ejemplo-local
+Localidad: Santa Maria
+Temperatura: 2.4 °C
+Viento: 11.9 km/h
+Momento: 2022-01-01T15:00
+- GET http://localhost:3525/api/clima 
+{
+    "localidad": "Santa Maria",
+    "momentoUtc": "2022-01-01T15:00",
+    "temperaturaC": 2.4,
+    "vientoKmh": 11.9,
+    "fuente": "ejemplo-local"
+}
